@@ -5,6 +5,13 @@ repo so the app's source stays private while this site is publicly hosted). Next
 Tailwind CSS v4 + Framer Motion. Centerpiece is a drag-to-compare "curtain" slider that
 reveals the app's dark/light mode screenshots on a mock phone frame.
 
+**Live:** [helmfire.vercel.app](https://helmfire.vercel.app) (primary) ·
+`<user>.github.io/helm-marketing` (secondary, GitHub Pages)
+
+⚠️ **Before launch:** the email form in `src/components/EmailForm.tsx` still posts to a
+placeholder Formspree endpoint (`YOUR_FORM_ID`) — replace both occurrences with a real
+form ID from a Formspree account, or signups silently go nowhere.
+
 ## Local development
 
 ```bash
@@ -40,11 +47,10 @@ and there's no `/helm-marketing` subpath to work around.
 Builds via `output: "export"` (a pure static site, no server) and deploys automatically on
 every push to `main` via `.github/workflows/deploy.yml`.
 
-**One-time setup**, after this repo exists on GitHub:
+**One-time setup** (already done for this repo — kept here in case of a fresh fork):
 
-1. Push this code to the repo (see below).
-2. In the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. Push to `main` (or re-run the workflow from the **Actions** tab) — the site publishes to
+1. In the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
+2. Push to `main` (or re-run the workflow from the **Actions** tab) — the site publishes to
    `https://<your-username>.github.io/helm-marketing/`.
 
 **If you rename the repo**, update `repoName` in `next.config.ts` to match — it's the
