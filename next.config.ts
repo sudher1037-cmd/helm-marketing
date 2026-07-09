@@ -1,20 +1,38 @@
 import type { NextConfig } from "next";
 
-// Repo name for the GitHub Pages project-page URL: https://<user>.github.io/helm-marketing/
-// Drop basePath/assetPrefix entirely once this is served from a custom domain instead.
-// Conditioned on NODE_ENV (not just `output: export`) so `npm run dev` still
-// serves from plain localhost:3000 — only the production build (what the
-// GitHub Actions workflow runs) gets the /helm-marketing prefix. Must stay in
-// sync with src/lib/basePath.ts, which next/image needs separately since
-// basePath auto-applies to <Link>/routing but not to next/image's `src`.
+// This site deploys two ways: a static export for GitHub Pages (project-page
+// URL, needs a /helm-marketing subpath) and a native build on Vercel (root
+// domain, full Next.js — real image optimization instead of the static
+// export's unoptimized <img> fallback). GITHUB_ACTIONS is set automatically
+// by GitHub's own runners, so this only needs to key off that — NOT
+// NODE_ENV, since Vercel's production build also sets NODE_ENV=production
+// and would wrongly inherit the GitHub Pages-only settings otherwise.
+//
+// Drop this whole conditional (keep only the Vercel branch) once GitHub
+// Pages is retired in favor of a custom domain on Vercel.
+//
+// basePath is computed once here and re-exposed as NEXT_PUBLIC_BASE_PATH
+// (see src/lib/basePath.ts) because next/image's `src` doesn't pick up
+// `basePath` automatically the way <Link> does, and that value needs to
+// reach client components — a bare, non-prefixed env var read in
+// next.config.ts is server/build-time only and would NOT get inlined into
+// the client bundle, unlike NEXT_PUBLIC_-prefixed ones.
 const repoName = "helm-marketing";
-const isProd = process.env.NODE_ENV === "production";
+const isGithubPages = process.env.GITHUB_ACTIONS === "true";
+const basePath = isGithubPages ? `/${repoName}` : "";
 
 const nextConfig: NextConfig = {
-  output: "export",
-  images: { unoptimized: true },
-  basePath: isProd ? `/${repoName}` : "",
-  assetPrefix: isProd ? `/${repoName}/` : "",
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
+  ...(isGithubPages
+    ? {
+        output: "export",
+        images: { unoptimized: true },
+        basePath,
+        assetPrefix: `${basePath}/`,
+      }
+    : {}),
 };
 
 export default nextConfig;
